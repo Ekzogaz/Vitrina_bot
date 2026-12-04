@@ -33,20 +33,20 @@ from aiogram.types import (
 )
 
 # ---------------------------------------------------------------------------
-# Настройки
+# РќР°СЃС‚СЂРѕР№РєРё
 # ---------------------------------------------------------------------------
 TOKEN = os.environ.get("BOT_TOKEN")
 if not TOKEN:
-    raise SystemExit("Не задана переменная окружения BOT_TOKEN")
+    raise SystemExit("РќРµ Р·Р°РґР°РЅР° РїРµСЂРµРјРµРЅРЅР°СЏ РѕРєСЂСѓР¶РµРЅРёСЏ BOT_TOKEN")
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
 if not DATABASE_URL:
-    raise SystemExit("Не задана переменная окружения DATABASE_URL")
+    raise SystemExit("РќРµ Р·Р°РґР°РЅР° РїРµСЂРµРјРµРЅРЅР°СЏ РѕРєСЂСѓР¶РµРЅРёСЏ DATABASE_URL")
 
 MIN_CODE_LEN = 5
 CAPTION_LIMIT = 1024
 
-DEFAULT_PROMO = "АКЦІЙНА ПРОПОЗИЦІЯ"
+DEFAULT_PROMO = "РђРљР¦Р†Р™РќРђ РџР РћРџРћР—РР¦Р†РЇ"
 DEFAULT_DISCOUNT = 6.0
 
 bot = Bot(token=TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
@@ -58,7 +58,7 @@ def esc(text) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Хранилище (PostgreSQL / Supabase)
+# РҐСЂР°РЅРёР»РёС‰Рµ (PostgreSQL / Supabase)
 # ---------------------------------------------------------------------------
 class Database:
     def __init__(self, dsn: str):
@@ -96,9 +96,9 @@ class Database:
             finally:
                 conn.close()
 
-    # -- посты --
+    # -- РїРѕСЃС‚С‹ --
     def upsert_post(self, user_id: int, code: str, photo: str, caption: str) -> bool:
-        """Возвращает True, если пост уже существовал (обновление)."""
+        """Р’РѕР·РІСЂР°С‰Р°РµС‚ True, РµСЃР»Рё РїРѕСЃС‚ СѓР¶Рµ СЃСѓС‰РµСЃС‚РІРѕРІР°Р» (РѕР±РЅРѕРІР»РµРЅРёРµ)."""
         with self.lock:
             conn = self._get_conn()
             try:
@@ -174,7 +174,7 @@ class Database:
             finally:
                 conn.close()
 
-    # -- настройки --
+    # -- РЅР°СЃС‚СЂРѕР№РєРё --
     def get_settings(self, user_id: int):
         with self.lock:
             conn = self._get_conn()
@@ -246,7 +246,7 @@ def get_user_total_count(user_id: int) -> int:
 
 
 # ---------------------------------------------------------------------------
-# Веб-сервер для Render
+# Р’РµР±-СЃРµСЂРІРµСЂ РґР»СЏ Render
 # ---------------------------------------------------------------------------
 def run_dummy_web_server():
     port = int(os.environ.get("PORT", 10000))
@@ -271,7 +271,7 @@ def run_dummy_web_server():
 
 
 # ---------------------------------------------------------------------------
-# Состояния и клавиатуры
+# РЎРѕСЃС‚РѕСЏРЅРёСЏ Рё РєР»Р°РІРёР°С‚СѓСЂС‹
 # ---------------------------------------------------------------------------
 class AdminStates(StatesGroup):
     waiting_for_custom_promo = State()
@@ -284,21 +284,22 @@ class AdminStates(StatesGroup):
     waiting_for_sheet_url = State()
 
 
-BTN_SYNC = "🔄 Отримати оновлені пости за таблицею"
-BTN_PROMO = "🔥 Акція"
-BTN_SHEET_SETUP = "🔗 Підключити Google Таблицю"
-BTN_PROMO_TEXT = "✍️ Ввести свій текст акції"
-BTN_DISCOUNT = "🔢 Ввести свій % знижки"
-BTN_SETTINGS = "⚙️ Поточні налаштування"
-BTN_STATS = "📊 Статистика бази"
-BTN_CLEAR = "🗑 Очистити базу"
-BTN_PROMO_DONE = "✅ Готово, застосувати знижку"
-BTN_BACK = "🔙 Повернутися в головне меню"
-BTN_SYNC_CONFIRM = "✅ Так, оновити базу"
-BTN_CLEAR_CONFIRM = "✅ Так, очистити базу"
-BTN_EDIT_CANCEL = "❌ Скасувати редагування"
-BTN_SYNC_FROM_SHEET = "☁️ Взяти дані з моєї Google Таблиці"
-BTN_SHEET_CLEAR = "🗑 Відв'язати Google Таблицю"
+BTN_SYNC = "рџ”„ РћС‚СЂРёРјР°С‚Рё РѕРЅРѕРІР»РµРЅС– РїРѕСЃС‚Рё Р·Р° С‚Р°Р±Р»РёС†РµСЋ"
+BTN_PROMO = "рџ”Ґ РђРєС†С–СЏ"
+BTN_SHEET_SETUP = "рџ”— РџС–РґРєР»СЋС‡РёС‚Рё Google РўР°Р±Р»РёС†СЋ"
+BTN_PROMO_TEXT = "вњЌпёЏ Р’РІРµСЃС‚Рё СЃРІС–Р№ С‚РµРєСЃС‚ Р°РєС†С–С—"
+BTN_DISCOUNT = "рџ”ў Р’РІРµСЃС‚Рё СЃРІС–Р№ % Р·РЅРёР¶РєРё"
+BTN_SETTINGS = "вљ™пёЏ РџРѕС‚РѕС‡РЅС– РЅР°Р»Р°С€С‚СѓРІР°РЅРЅСЏ"
+BTN_STATS = "рџ“Љ РЎС‚Р°С‚РёСЃС‚РёРєР° Р±Р°Р·Рё"
+BTN_CLEAR = "рџ—‘ РћС‡РёСЃС‚РёС‚Рё Р±Р°Р·Сѓ"
+BTN_PROMO_DONE = "вњ… Р“РѕС‚РѕРІРѕ, Р·Р°СЃС‚РѕСЃСѓРІР°С‚Рё Р·РЅРёР¶РєСѓ"
+BTN_PROMO_ALL_DB = "рџ”Ґ Р—Р°СЃС‚РѕСЃСѓРІР°С‚Рё РґРѕ РІСЃС–С… РїРѕСЃС‚С–РІ"
+BTN_BACK = "рџ”™ РџРѕРІРµСЂРЅСѓС‚РёСЃСЏ РІ РіРѕР»РѕРІРЅРµ РјРµРЅСЋ"
+BTN_SYNC_CONFIRM = "вњ… РўР°Рє, РѕРЅРѕРІРёС‚Рё Р±Р°Р·Сѓ"
+BTN_CLEAR_CONFIRM = "вњ… РўР°Рє, РѕС‡РёСЃС‚РёС‚Рё Р±Р°Р·Сѓ"
+BTN_EDIT_CANCEL = "вќЊ РЎРєР°СЃСѓРІР°С‚Рё СЂРµРґР°РіСѓРІР°РЅРЅСЏ"
+BTN_SYNC_FROM_SHEET = "вЃпёЏ Р’Р·СЏС‚Рё РґР°РЅС– Р· РјРѕС”С— Google РўР°Р±Р»РёС†С–"
+BTN_SHEET_CLEAR = "рџ—‘ Р’С–РґРІ'СЏР·Р°С‚Рё Google РўР°Р±Р»РёС†СЋ"
 
 MENU_TEXTS = {
     BTN_SYNC,
@@ -336,9 +337,13 @@ def get_main_keyboard():
     )
 
 
-def get_promo_keyboard():
+def get_promo_keyboard(has_db_posts: bool = True):
+    rows = [[KeyboardButton(text=BTN_PROMO_DONE)]]
+    if has_db_posts:
+        rows.append([KeyboardButton(text=BTN_PROMO_ALL_DB)])
+    rows.append([KeyboardButton(text=BTN_BACK)])
     return ReplyKeyboardMarkup(
-        keyboard=[[KeyboardButton(text=BTN_PROMO_DONE)], [KeyboardButton(text=BTN_BACK)]],
+        keyboard=rows,
         resize_keyboard=True,
     )
 
@@ -379,12 +384,12 @@ def get_edit_cancel_keyboard():
 
 def get_edit_inline_keyboard(prefill_text: str = ""):
     buttons = [
-        [InlineKeyboardButton(text="✏️ Редагувати", callback_data="edit_caption")]
+        [InlineKeyboardButton(text="вњЏпёЏ Р РµРґР°РіСѓРІР°С‚Рё", callback_data="edit_caption")]
     ]
     if prefill_text and len(prefill_text) <= 250:
         buttons.append([
             InlineKeyboardButton(
-                text="📝 Дописати у поле вводу",
+                text="рџ“ќ Р”РѕРїРёСЃР°С‚Рё Сѓ РїРѕР»Рµ РІРІРѕРґСѓ",
                 switch_inline_query_current_chat=prefill_text,
             )
         ])
@@ -395,7 +400,7 @@ def get_nocode_inline_keyboard(count: int):
     return InlineKeyboardMarkup(
         inline_keyboard=[[
             InlineKeyboardButton(
-                text=f"📤 Надіслати пости без штрихкоду ({count} шт.)",
+                text=f"рџ“¤ РќР°РґС–СЃР»Р°С‚Рё РїРѕСЃС‚Рё Р±РµР· С€С‚СЂРёС…РєРѕРґСѓ ({count} С€С‚.)",
                 callback_data="show_nocode_posts"
             )
         ]]
@@ -403,7 +408,7 @@ def get_nocode_inline_keyboard(count: int):
 
 
 # ---------------------------------------------------------------------------
-# Надійна черга для масового збереження постів без втрат
+# РќР°РґС–Р№РЅР° С‡РµСЂРіР° РґР»СЏ РјР°СЃРѕРІРѕРіРѕ Р·Р±РµСЂРµР¶РµРЅРЅСЏ РїРѕСЃС‚С–РІ Р±РµР· РІС‚СЂР°С‚
 # ---------------------------------------------------------------------------
 _import_queues: dict[int, list] = {}
 _import_tasks: dict[int, asyncio.Task] = {}
@@ -443,37 +448,33 @@ async def _process_queue(user_id: int, message: Message):
         else:
             nocode_items.append({"photo": photo, "caption": caption})
 
-    # Если это группа, не захламляем чат отчетами с клавиатурами
-    if message.chat.type != "private":
-        return
-
     total = get_user_total_count(user_id)
     lines = [
-        "📊 <b>Результат масового імпорту:</b>",
-        f"• Додано нових товарів: <b>{added}</b>",
+        "рџ“Љ <b>Р РµР·СѓР»СЊС‚Р°С‚ РјР°СЃРѕРІРѕРіРѕ С–РјРїРѕСЂС‚Сѓ:</b>",
+        f"вЂў Р”РѕРґР°РЅРѕ РЅРѕРІРёС… С‚РѕРІР°СЂС–РІ: <b>{added}</b>",
     ]
 
     if batch_dup_codes:
         unique_batch_dups = list(dict.fromkeys(batch_dup_codes))
         codes_str = ", ".join(f"<code>{c}</code>" for c in unique_batch_dups)
         lines.append(
-            f"• 🔄 Дублікати всередині пачки (пропущено <b>{len(batch_dup_codes)}</b> шт.):\n  {codes_str}"
+            f"вЂў рџ”„ Р”СѓР±Р»С–РєР°С‚Рё РІСЃРµСЂРµРґРёРЅС– РїР°С‡РєРё (РїСЂРѕРїСѓС‰РµРЅРѕ <b>{len(batch_dup_codes)}</b> С€С‚.):\n  {codes_str}"
         )
 
     if updated_codes:
         unique_updated = list(dict.fromkeys(updated_codes))
         codes_str = ", ".join(f"<code>{c}</code>" for c in unique_updated)
         lines.append(
-            f"• ♻️ Вже були в базі (оновлено <b>{len(updated_codes)}</b> шт.):\n  {codes_str}"
+            f"вЂў в™»пёЏ Р’Р¶Рµ Р±СѓР»Рё РІ Р±Р°Р·С– (РѕРЅРѕРІР»РµРЅРѕ <b>{len(updated_codes)}</b> С€С‚.):\n  {codes_str}"
         )
 
     if nocode_items:
         last_nocode_posts[user_id] = nocode_items
-        lines.append(f"• ⚠️ Без штрихкоду (не додано): <b>{len(nocode_items)} шт.</b>")
+        lines.append(f"вЂў вљ пёЏ Р‘РµР· С€С‚СЂРёС…РєРѕРґСѓ (РЅРµ РґРѕРґР°РЅРѕ): <b>{len(nocode_items)} С€С‚.</b>")
     else:
         last_nocode_posts.pop(user_id, None)
 
-    lines.append(f"\n📦 Всього у базі: <b>{total} шт.</b>")
+    lines.append(f"\nрџ“¦ Р’СЃСЊРѕРіРѕ Сѓ Р±Р°Р·С–: <b>{total} С€С‚.</b>")
 
     try:
         if nocode_items:
@@ -484,7 +485,7 @@ async def _process_queue(user_id: int, message: Message):
         else:
             await message.answer("\n".join(lines), reply_markup=get_main_keyboard())
     except Exception:
-        logging.exception("Помилка відправки звіту про імпорт")
+        logging.exception("РџРѕРјРёР»РєР° РІС–РґРїСЂР°РІРєРё Р·РІС–С‚Сѓ РїСЂРѕ С–РјРїРѕСЂС‚")
 
 
 @dp.callback_query(F.data == "show_nocode_posts")
@@ -492,7 +493,7 @@ async def on_show_nocode_posts(callback: CallbackQuery):
     uid = callback.from_user.id
     items = last_nocode_posts.pop(uid, None)
     if not items:
-        await callback.answer("Немає збережених постів без штрихкоду.", show_alert=True)
+        await callback.answer("РќРµРјР°С” Р·Р±РµСЂРµР¶РµРЅРёС… РїРѕСЃС‚С–РІ Р±РµР· С€С‚СЂРёС…РєРѕРґСѓ.", show_alert=True)
         return
 
     await callback.answer()
@@ -501,22 +502,22 @@ async def on_show_nocode_posts(callback: CallbackQuery):
     except TelegramAPIError:
         pass
 
-    await callback.message.answer(f"📤 Надсилаю пости без штрихкоду ({len(items)} шт.):")
+    await callback.message.answer(f"рџ“¤ РќР°РґСЃРёР»Р°СЋ РїРѕСЃС‚Рё Р±РµР· С€С‚СЂРёС…РєРѕРґСѓ ({len(items)} С€С‚.):")
     for item in items:
         raw_cap = item["caption"]
-        caption = esc(raw_cap) if raw_cap else "<i>(Без підпису)</i>"
+        caption = esc(raw_cap) if raw_cap else "<i>(Р‘РµР· РїС–РґРїРёСЃСѓ)</i>"
         await send_post(uid, item["photo"], caption, raw_prefill=raw_cap)
         await asyncio.sleep(0.3)
 
     await callback.message.answer(
-        "✅ Усі пости без штрихкоду надіслано вище.\n"
-        "Натисніть «✏️ Редагувати» під постом — бот надішле готовий текст, який можна скопіювати одним дотиком і дописати код (або відразу впишіть рядок <code>Код 123456...</code>, щоб бот сам додав його в опис і зберіг у базу!).",
+        "вњ… РЈСЃС– РїРѕСЃС‚Рё Р±РµР· С€С‚СЂРёС…РєРѕРґСѓ РЅР°РґС–СЃР»Р°РЅРѕ РІРёС‰Рµ.\n"
+        "РќР°С‚РёСЃРЅС–С‚СЊ В«вњЏпёЏ Р РµРґР°РіСѓРІР°С‚РёВ» РїС–Рґ РїРѕСЃС‚РѕРј вЂ” Р±РѕС‚ РЅР°РґС–С€Р»Рµ РіРѕС‚РѕРІРёР№ С‚РµРєСЃС‚, СЏРєРёР№ РјРѕР¶РЅР° СЃРєРѕРїС–СЋРІР°С‚Рё РѕРґРЅРёРј РґРѕС‚РёРєРѕРј С– РґРѕРїРёСЃР°С‚Рё РєРѕРґ (Р°Р±Рѕ РІС–РґСЂР°Р·Сѓ РІРїРёС€С–С‚СЊ СЂСЏРґРѕРє <code>РљРѕРґ 123456...</code>, С‰РѕР± Р±РѕС‚ СЃР°Рј РґРѕРґР°РІ Р№РѕРіРѕ РІ РѕРїРёСЃ С– Р·Р±РµСЂС–Рі Сѓ Р±Р°Р·Сѓ!).",
         reply_markup=get_main_keyboard(),
     )
 
 
 # ---------------------------------------------------------------------------
-# Работа с кодами, ценами и подписями
+# Р Р°Р±РѕС‚Р° СЃ РєРѕРґР°РјРё, С†РµРЅР°РјРё Рё РїРѕРґРїРёСЃСЏРјРё
 # ---------------------------------------------------------------------------
 def normalize_code(code_str) -> str:
     if not code_str:
@@ -524,15 +525,15 @@ def normalize_code(code_str) -> str:
     return re.sub(r"\D", "", str(code_str)).lstrip("0")
 
 
-CODE_RE = re.compile(r"(?:штрихкод|код)[ \t]*[:\-]?[ \t]*(\d[\d ]*)", re.IGNORECASE)
+CODE_RE = re.compile(r"(?:С€С‚СЂРёС…РєРѕРґ|РєРѕРґ)[ \t]*[:\-]?[ \t]*(\d[\d ]*)", re.IGNORECASE)
 CODE_LINE_RE = re.compile(
-    r"^[ \t]*(?:код|штрихкод)[ \t]*[:\-]?[ \t]*[\d ]+[ \t]*$",
+    r"^[ \t]*(?:РєРѕРґ|С€С‚СЂРёС…РєРѕРґ)[ \t]*[:\-]?[ \t]*[\d ]+[ \t]*$",
     re.IGNORECASE | re.MULTILINE,
 )
 PRICE_RE = re.compile(
-    r"(Ціна[ \t]*:?[ \t]*)"
+    r"(Р¦С–РЅР°[ \t]*:?[ \t]*)"
     r"(\d{1,3}(?:[ \u00a0]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)"
-    r"(?:[ \t]*(грнн|грн\.?|uah|₴))?",
+    r"(?:[ \t]*(РіСЂРЅРЅ|РіСЂРЅ\.?|uah|в‚ґ))?",
     re.IGNORECASE,
 )
 
@@ -580,17 +581,17 @@ def update_price_and_clean_caption(caption: str, new_price: float) -> str:
     def repl(m):
         nonlocal found
         found = True
-        return f"{m.group(1)}{formatted} {m.group(3) or 'грн'}"
+        return f"{m.group(1)}{formatted} {m.group(3) or 'РіСЂРЅ'}"
 
     text = PRICE_RE.sub(repl, text, count=1)
     if not found:
-        text += f"\n\nЦіна {formatted} грн"
+        text += f"\n\nР¦С–РЅР° {formatted} РіСЂРЅ"
     return remove_code_line(text)
 
 
 def apply_promo_logic(caption: str, promo_header: str, discount_percent: float) -> str:
     raw_caption = caption or ""
-    if "🔥 Акційна ціна" in raw_caption or "<s>" in raw_caption:
+    if "рџ”Ґ РђРєС†С–Р№РЅР° С†С–РЅР°" in raw_caption or "<s>" in raw_caption:
         return remove_code_line(esc(raw_caption))
 
     text = esc(raw_caption)
@@ -606,16 +607,16 @@ def apply_promo_logic(caption: str, promo_header: str, discount_percent: float) 
             return m.group(0)
         found = True
         new_price = fmt_price(price * (1 - discount_percent / 100))
-        currency = m.group(3) or "грн"
-        return f"<s>{m.group(0).rstrip()}</s>\n\n🔥 Акційна ціна: {new_price} {currency}"
+        currency = m.group(3) or "РіСЂРЅ"
+        return f"<s>{m.group(0).rstrip()}</s>\n\nрџ”Ґ РђРєС†С–Р№РЅР° С†С–РЅР°: {new_price} {currency}"
 
     text = PRICE_RE.sub(repl, text, count=1)
     if not found:
-        text += f"\n\n🔥 Акційна ціна зі знижкою -{discount_percent:g}%"
+        text += f"\n\nрџ”Ґ РђРєС†С–Р№РЅР° С†С–РЅР° Р·С– Р·РЅРёР¶РєРѕСЋ -{discount_percent:g}%"
 
     header = esc(promo_header or "")
     if header and header not in text:
-        text = f"🚨 {header} 🚨\n\n{text}"
+        text = f"рџљЁ {header} рџљЁ\n\n{text}"
     return remove_code_line(text)
 
 
@@ -649,13 +650,13 @@ async def send_post(chat_id: int, photo: str, caption: str, raw_prefill: str = "
             logging.warning(f"Flood control: retry after {e.retry_after}s")
             await asyncio.sleep(e.retry_after + 1)
         except TelegramAPIError as e:
-            logging.error(f"Ошибка отправки поста: {e}")
+            logging.error(f"РћС€РёР±РєР° РѕС‚РїСЂР°РІРєРё РїРѕСЃС‚Р°: {e}")
             return None
     return None
 
 
 # ---------------------------------------------------------------------------
-# Разбор таблицы 1С и Google Таблиц
+# Р Р°Р·Р±РѕСЂ С‚Р°Р±Р»РёС†С‹ 1РЎ Рё Google РўР°Р±Р»РёС†
 # ---------------------------------------------------------------------------
 def as_digits(cell):
     if isinstance(cell, bool) or cell is None:
@@ -740,12 +741,13 @@ def parse_text_table(text: str) -> dict:
 
 
 def build_google_sheet_csv_url(raw_url: str) -> str:
+    """РџСЂРµРІСЂР°С‰Р°РµС‚ Р»СЋР±СѓСЋ СЃСЃС‹Р»РєСѓ РЅР° Google РўР°Р±Р»РёС†Сѓ (РІРєР»СЋС‡Р°СЏ gid РєРѕРЅРєСЂРµС‚РЅРѕРіРѕ Р»РёСЃС‚Р°) РІ РїСЂСЏРјСѓСЋ CSV-СЃСЃС‹Р»РєСѓ."""
     url = raw_url.strip()
     m = re.search(r"/spreadsheets/d/([a-zA-Z0-9-_]+)", url)
     if not m:
         if "output=csv" in url or "format=csv" in url:
             return url
-        raise ValueError("Невірне посилання. Скопіюйте посилання з адресного рядка Google Таблиці.")
+        raise ValueError("РќРµРІС–СЂРЅРµ РїРѕСЃРёР»Р°РЅРЅСЏ. РЎРєРѕРїС–СЋР№С‚Рµ РїРѕСЃРёР»Р°РЅРЅСЏ Р· Р°РґСЂРµСЃРЅРѕРіРѕ СЂСЏРґРєР° Google РўР°Р±Р»РёС†С–.")
 
     sheet_id = m.group(1)
     gid_match = re.search(r"[#?&]gid=(\d+)", url)
@@ -762,7 +764,7 @@ def fetch_google_sheet_prices(raw_url: str) -> dict:
 
     if "text/html" in content_type.lower():
         raise ValueError(
-            "Таблиця закрита для доступу! Відкрийте в Google Таблиці «Налаштування доступу» → «Усі, хто має посилання» (Читач)."
+            "РўР°Р±Р»РёС†СЏ Р·Р°РєСЂРёС‚Р° РґР»СЏ РґРѕСЃС‚СѓРїСѓ! Р’С–РґРєСЂРёР№С‚Рµ РІ Google РўР°Р±Р»РёС†С– В«РќР°Р»Р°С€С‚СѓРІР°РЅРЅСЏ РґРѕСЃС‚СѓРїСѓВ» в†’ В«РЈСЃС–, С…С‚Рѕ РјР°С” РїРѕСЃРёР»Р°РЅРЅСЏВ» (Р§РёС‚Р°С‡)."
         )
 
     text = raw_bytes.decode("utf-8-sig", errors="replace")
@@ -777,43 +779,34 @@ def fetch_google_sheet_prices(raw_url: str) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Хэндлеры
+# РҐСЌРЅРґР»РµСЂС‹
 # ---------------------------------------------------------------------------
 @dp.message(Command("start"))
 async def cmd_start(message: Message, state: FSMContext):
-    if message.chat.type != "private":
-        await message.answer(
-            "👋 Привіт! Я бот-помічник для вітрини. Я автоматично збираю пости зі штрихкодами в базу даних.\n"
-            "Усі налаштування, акції, синхронізація з Google Таблицями та управління базою доступні **лише в особистих повідомленнях зі мною** 🔒."
-        )
-        return
-
     await state.clear()
     uid = message.from_user.id
     promo_batches.pop(uid, None)
     s = get_user_settings(uid)
-    sheet_status = "✅ підключена" if s.get("sheet_url") else "❌ не підключена"
+    sheet_status = "вњ… РїС–РґРєР»СЋС‡РµРЅР°" if s.get("sheet_url") else "вќЊ РЅРµ РїС–РґРєР»СЋС‡РµРЅР°"
     await message.answer(
-        "Привіт! 👋 Я ваш персональний помічник для роботи з Вітриною.\n\n"
-        f"📋 Ваші поточні налаштування:\n"
-        f"• Акція: {esc(s['promo'])}\n"
-        f"• Знижка: {s['discount']:g}%\n"
-        f"• Google Таблиця: {sheet_status}\n\n"
-        "• Пересилайте звичайні пости сюди — база захищена від дублікатів.\n"
-        "• Натискайте «🔥 Акція», щоб переслати товари і на лету отримати розрахунок знижки!\n"
-        "• Під кожним відправленим постом є кнопка «✏️ Редагувати».",
+        "РџСЂРёРІС–С‚! рџ‘‹ РЇ РІР°С€ РїРµСЂСЃРѕРЅР°Р»СЊРЅРёР№ РїРѕРјС–С‡РЅРёРє РґР»СЏ СЂРѕР±РѕС‚Рё Р· Р’С–С‚СЂРёРЅРѕСЋ.\n\n"
+        f"рџ“‹ Р’Р°С€С– РїРѕС‚РѕС‡РЅС– РЅР°Р»Р°С€С‚СѓРІР°РЅРЅСЏ:\n"
+        f"вЂў РђРєС†С–СЏ: {esc(s['promo'])}\n"
+        f"вЂў Р—РЅРёР¶РєР°: {s['discount']:g}%\n"
+        f"вЂў Google РўР°Р±Р»РёС†СЏ: {sheet_status}\n\n"
+        "вЂў РџРµСЂРµСЃРёР»Р°Р№С‚Рµ Р·РІРёС‡Р°Р№РЅС– РїРѕСЃС‚Рё СЃСЋРґРё вЂ” Р±Р°Р·Р° Р·Р°С…РёС‰РµРЅР° РІС–Рґ РґСѓР±Р»С–РєР°С‚С–РІ.\n"
+        "вЂў РќР°С‚РёСЃРєР°Р№С‚Рµ В«рџ”Ґ РђРєС†С–СЏВ», С‰РѕР± РїРµСЂРµСЃР»Р°С‚Рё С‚РѕРІР°СЂРё С– РЅР° Р»РµС‚Сѓ РѕС‚СЂРёРјР°С‚Рё СЂРѕР·СЂР°С…СѓРЅРѕРє Р·РЅРёР¶РєРё!\n"
+        "вЂў РџС–Рґ РєРѕР¶РЅРёРј РІС–РґРїСЂР°РІР»РµРЅРёРј РїРѕСЃС‚РѕРј С” РєРЅРѕРїРєР° В«вњЏпёЏ Р РµРґР°РіСѓРІР°С‚РёВ».",
         reply_markup=get_main_keyboard(),
     )
 
 
 @dp.message(F.text.in_({BTN_BACK, BTN_EDIT_CANCEL}))
 async def cancel_to_main_menu(message: Message, state: FSMContext):
-    if message.chat.type != "private":
-        return
     uid = message.from_user.id
     await state.clear()
     promo_batches.pop(uid, None)
-    await message.answer("🏠 Ви повернулися до головного меню.", reply_markup=get_main_keyboard())
+    await message.answer("рџЏ  Р’Рё РїРѕРІРµСЂРЅСѓР»РёСЃСЏ РґРѕ РіРѕР»РѕРІРЅРѕРіРѕ РјРµРЅСЋ.", reply_markup=get_main_keyboard())
 
 
 @dp.message(AdminStates.waiting_for_promo_photos, F.photo)
@@ -823,7 +816,7 @@ async def collect_promo_photos(message: Message, state: FSMContext):
     batch.append({"photo": message.photo[-1].file_id, "caption": message.caption or ""})
     count = len(batch)
     await message.answer(
-        f"✅ Додано товарів для акції: <b>{count}</b>. Надсилайте ще або натисніть «Готово».",
+        f"вњ… Р”РѕРґР°РЅРѕ С‚РѕРІР°СЂС–РІ РґР»СЏ Р°РєС†С–С—: <b>{count}</b>. РќР°РґСЃРёР»Р°Р№С‚Рµ С‰Рµ Р°Р±Рѕ РЅР°С‚РёСЃРЅС–С‚СЊ В«Р“РѕС‚РѕРІРѕВ».",
         reply_markup=get_promo_keyboard(),
     )
 
@@ -849,8 +842,6 @@ async def auto_collect_posts(message: Message, state: FSMContext):
 
 @dp.message(F.text.in_(MENU_TEXTS))
 async def handle_menu_buttons(message: Message, state: FSMContext):
-    if message.chat.type != "private":
-        return
     uid_int = message.from_user.id
     text = message.text
     await state.clear()
@@ -863,35 +854,35 @@ async def handle_menu_buttons(message: Message, state: FSMContext):
     if text == BTN_SYNC:
         if total == 0:
             await message.answer(
-                "⚠️ Ваша база даних порожня! Перешліть пости з групи сюди.",
+                "вљ пёЏ Р’Р°С€Р° Р±Р°Р·Р° РґР°РЅРёС… РїРѕСЂРѕР¶РЅСЏ! РџРµСЂРµС€Р»С–С‚СЊ РїРѕСЃС‚Рё Р· РіСЂСѓРїРё СЃСЋРґРё.",
                 reply_markup=get_main_keyboard(),
             )
             return
         await state.set_state(AdminStates.waiting_for_group_table)
         hint_sheet = (
-            "\n\n☁️ Або натисніть кнопку нижче, щоб завантажити дані з вашої прив'язаної Google Таблиці!"
+            "\n\nвЃпёЏ РђР±Рѕ РЅР°С‚РёСЃРЅС–С‚СЊ РєРЅРѕРїРєСѓ РЅРёР¶С‡Рµ, С‰РѕР± Р·Р°РІР°РЅС‚Р°Р¶РёС‚Рё РґР°РЅС– Р· РІР°С€РѕС— РїСЂРёРІ'СЏР·Р°РЅРѕС— Google РўР°Р±Р»РёС†С–!"
             if has_sheet
-            else "\n\n💡 <i>Порада: ви можете один раз прив'язати свою Google Таблицю через кнопку «🔗 Підключити Google Таблицю», щоб не скидати файл щоразу.</i>"
+            else "\n\nрџ’Ў <i>РџРѕСЂР°РґР°: РІРё РјРѕР¶РµС‚Рµ РѕРґРёРЅ СЂР°Р· РїСЂРёРІ'СЏР·Р°С‚Рё СЃРІРѕСЋ Google РўР°Р±Р»РёС†СЋ С‡РµСЂРµР· РєРЅРѕРїРєСѓ В«рџ”— РџС–РґРєР»СЋС‡РёС‚Рё Google РўР°Р±Р»РёС†СЋВ», С‰РѕР± РЅРµ СЃРєРёРґР°С‚Рё С„Р°Р№Р» С‰РѕСЂР°Р·Сѓ.</i>"
         )
         await message.answer(
-            f"📥 У вашій базі даних збережено виробів: <b>{total} шт.</b>\n\n"
-            "Надішліть файл Excel (<code>.xlsx</code>) або скопіюйте текст із таблиці ціноутворення 1С."
+            f"рџ“Ґ РЈ РІР°С€С–Р№ Р±Р°Р·С– РґР°РЅРёС… Р·Р±РµСЂРµР¶РµРЅРѕ РІРёСЂРѕР±С–РІ: <b>{total} С€С‚.</b>\n\n"
+            "РќР°РґС–С€Р»С–С‚СЊ С„Р°Р№Р» Excel (<code>.xlsx</code>) Р°Р±Рѕ СЃРєРѕРїС–СЋР№С‚Рµ С‚РµРєСЃС‚ С–Р· С‚Р°Р±Р»РёС†С– С†С–РЅРѕСѓС‚РІРѕСЂРµРЅРЅСЏ 1РЎ."
             f"{hint_sheet}\n"
-            "<i>(Після підтвердження все, чого немає в цій таблиці, буде видалено як продане)</i>",
+            "<i>(РџС–СЃР»СЏ РїС–РґС‚РІРµСЂРґР¶РµРЅРЅСЏ РІСЃРµ, С‡РѕРіРѕ РЅРµРјР°С” РІ С†С–Р№ С‚Р°Р±Р»РёС†С–, Р±СѓРґРµ РІРёРґР°Р»РµРЅРѕ СЏРє РїСЂРѕРґР°РЅРµ)</i>",
             reply_markup=get_sync_source_keyboard(has_sheet),
         )
 
     elif text == BTN_SHEET_SETUP:
         await state.set_state(AdminStates.waiting_for_sheet_url)
         current_info = (
-            f"🔗 Зараз підключена таблиця:\n<code>{esc(settings['sheet_url'])}</code>\n\n"
-            "Щоб замінити її, надішліть нове посилання на Google Таблицю (або відв'яжіть поточну кнопкою нижче):"
+            f"рџ”— Р—Р°СЂР°Р· РїС–РґРєР»СЋС‡РµРЅР° С‚Р°Р±Р»РёС†СЏ:\n<code>{esc(settings['sheet_url'])}</code>\n\n"
+            "Р©РѕР± Р·Р°РјС–РЅРёС‚Рё С—С—, РЅР°РґС–С€Р»С–С‚СЊ РЅРѕРІРµ РїРѕСЃРёР»Р°РЅРЅСЏ РЅР° Google РўР°Р±Р»РёС†СЋ (Р°Р±Рѕ РІС–РґРІ'СЏР¶С–С‚СЊ РїРѕС‚РѕС‡РЅСѓ РєРЅРѕРїРєРѕСЋ РЅРёР¶С‡Рµ):"
             if has_sheet
-            else "🔗 <b>Підключення особистої Google Таблиці</b>\n\n"
-                 "1. Відкрийте вашу Google Таблицю з кодами та цінами.\n"
-                 "2. Натисніть «Поділитися» → «Усі, хто має посилання» (роль: <b>Читач</b>).\n"
-                 "3. Скопіюйте посилання з браузера та надішліть його сюди.\n\n"
-                 "<i>Посилання закріпиться лише за вашим обліковим записом у базі даних.</i>"
+            else "рџ”— <b>РџС–РґРєР»СЋС‡РµРЅРЅСЏ РѕСЃРѕР±РёСЃС‚РѕС— Google РўР°Р±Р»РёС†С–</b>\n\n"
+                 "1. Р’С–РґРєСЂРёР№С‚Рµ РІР°С€Сѓ Google РўР°Р±Р»РёС†СЋ Р· РєРѕРґР°РјРё С‚Р° С†С–РЅР°РјРё.\n"
+                 "2. РќР°С‚РёСЃРЅС–С‚СЊ В«РџРѕРґС–Р»РёС‚РёСЃСЏВ» в†’ В«РЈСЃС–, С…С‚Рѕ РјР°С” РїРѕСЃРёР»Р°РЅРЅСЏВ» (СЂРѕР»СЊ: <b>Р§РёС‚Р°С‡</b>).\n"
+                 "3. РЎРєРѕРїС–СЋР№С‚Рµ РїРѕСЃРёР»Р°РЅРЅСЏ Р· Р±СЂР°СѓР·РµСЂР° С‚Р° РЅР°РґС–С€Р»С–С‚СЊ Р№РѕРіРѕ СЃСЋРґРё.\n\n"
+                 "<i>РџРѕСЃРёР»Р°РЅРЅСЏ Р·Р°РєСЂС–РїРёС‚СЊСЃСЏ Р»РёС€Рµ Р·Р° РІР°С€РёРј РѕР±Р»С–РєРѕРІРёРј Р·Р°РїРёСЃРѕРј Сѓ Р±Р°Р·С– РґР°РЅРёС….</i>"
         )
         await message.answer(
             current_info,
@@ -901,55 +892,60 @@ async def handle_menu_buttons(message: Message, state: FSMContext):
     elif text == BTN_PROMO:
         promo_batches[uid_int] = []
         await state.set_state(AdminStates.waiting_for_promo_photos)
+        db_hint = (
+            f"\nвЂў РђР±Рѕ РЅР°С‚РёСЃРЅС–С‚СЊ В«<b>{BTN_PROMO_ALL_DB}</b>В», С‰РѕР± РјРёС‚С‚С”РІРѕ СЃС„РѕСЂРјСѓРІР°С‚Рё Р°РєС†С–Р№РЅС– РїРѕСЃС‚Рё РґР»СЏ РІСЃС–С… Р·Р±РµСЂРµР¶РµРЅРёС… С‚РѕРІР°СЂС–РІ Сѓ Р±Р°Р·С– (<b>{total} С€С‚.</b>) Р±РµР· РїРµСЂРµСЃРёР»Р°РЅРЅСЏ!"
+            if total > 0
+            else ""
+        )
         await message.answer(
-            f"🔥 <b>Режим акції (поточна знижка: {settings['discount']:g}%)</b>\n\n"
-            "Перешліть сюди товари, для яких робите акцію (ніяких кодів не потрібно!). "
-            "Коли перешліть усі, натисніть кнопку нижче ⬇️",
-            reply_markup=get_promo_keyboard(),
+            f"рџ”Ґ <b>Р РµР¶РёРј Р°РєС†С–С— (РїРѕС‚РѕС‡РЅР° Р·РЅРёР¶РєР°: {settings['discount']:g}%)</b>\n\n"
+            "вЂў РџРµСЂРµС€Р»С–С‚СЊ СЃСЋРґРё РѕРєСЂРµРјС– С‚РѕРІР°СЂРё (РЅС–СЏРєРёС… РєРѕРґС–РІ РЅРµ РїРѕС‚СЂС–Р±РЅРѕ!), Р° РїРѕС‚С–Рј РЅР°С‚РёСЃРЅС–С‚СЊ В«вњ… Р“РѕС‚РѕРІРѕ, Р·Р°СЃС‚РѕСЃСѓРІР°С‚Рё Р·РЅРёР¶РєСѓВ»."
+            f"{db_hint}",
+            reply_markup=get_promo_keyboard(has_db_posts=(total > 0)),
         )
 
     elif text == BTN_STATS:
-        sheet_label = "✅ підключена" if has_sheet else "❌ не підключена"
+        sheet_label = "вњ… РїС–РґРєР»СЋС‡РµРЅР°" if has_sheet else "вќЊ РЅРµ РїС–РґРєР»СЋС‡РµРЅР°"
         await message.answer(
-            f"📊 Статистика:\n"
-            f"• Загалом збережених товарів у вашій базі: <b>{total} шт.</b>\n"
-            f"• Ваша поточна акція: {esc(settings['promo'])}\n"
-            f"• Ваша поточна знижка: {settings['discount']:g}%\n"
-            f"• Google Таблиця: {sheet_label}",
+            f"рџ“Љ РЎС‚Р°С‚РёСЃС‚РёРєР°:\n"
+            f"вЂў Р—Р°РіР°Р»РѕРј Р·Р±РµСЂРµР¶РµРЅРёС… С‚РѕРІР°СЂС–РІ Сѓ РІР°С€С–Р№ Р±Р°Р·С–: <b>{total} С€С‚.</b>\n"
+            f"вЂў Р’Р°С€Р° РїРѕС‚РѕС‡РЅР° Р°РєС†С–СЏ: {esc(settings['promo'])}\n"
+            f"вЂў Р’Р°С€Р° РїРѕС‚РѕС‡РЅР° Р·РЅРёР¶РєР°: {settings['discount']:g}%\n"
+            f"вЂў Google РўР°Р±Р»РёС†СЏ: {sheet_label}",
             reply_markup=get_main_keyboard(),
         )
 
     elif text == BTN_CLEAR:
         await state.set_state(AdminStates.waiting_for_clear_confirm)
         await message.answer(
-            f"⚠️ Ви впевнені? Буде видалено всі товари з бази (<b>{total} шт.</b>).",
+            f"вљ пёЏ Р’Рё РІРїРµРІРЅРµРЅС–? Р‘СѓРґРµ РІРёРґР°Р»РµРЅРѕ РІСЃС– С‚РѕРІР°СЂРё Р· Р±Р°Р·Рё (<b>{total} С€С‚.</b>).",
             reply_markup=get_confirm_keyboard(BTN_CLEAR_CONFIRM),
         )
 
     elif text == BTN_PROMO_TEXT:
         await state.set_state(AdminStates.waiting_for_custom_promo)
         await message.answer(
-            "✍️ Надішліть текстом новий заголовок для вашої акції:",
+            "вњЌпёЏ РќР°РґС–С€Р»С–С‚СЊ С‚РµРєСЃС‚РѕРј РЅРѕРІРёР№ Р·Р°РіРѕР»РѕРІРѕРє РґР»СЏ РІР°С€РѕС— Р°РєС†С–С—:",
             reply_markup=get_cancel_keyboard(),
         )
 
     elif text == BTN_DISCOUNT:
         await state.set_state(AdminStates.waiting_for_custom_discount)
         await message.answer(
-            "🔢 Введіть числом бажаний відсоток знижки (наприклад: 6 або 12):",
+            "рџ”ў Р’РІРµРґС–С‚СЊ С‡РёСЃР»РѕРј Р±Р°Р¶Р°РЅРёР№ РІС–РґСЃРѕС‚РѕРє Р·РЅРёР¶РєРё (РЅР°РїСЂРёРєР»Р°Рґ: 6 Р°Р±Рѕ 12):",
             reply_markup=get_cancel_keyboard(),
         )
 
     elif text == BTN_SETTINGS:
         sheet_line = (
-            f"\n• Google Таблиця: <code>{esc(settings['sheet_url'])}</code>"
+            f"\nвЂў Google РўР°Р±Р»РёС†СЏ: <code>{esc(settings['sheet_url'])}</code>"
             if has_sheet
-            else "\n• Google Таблиця: не підключена"
+            else "\nвЂў Google РўР°Р±Р»РёС†СЏ: РЅРµ РїС–РґРєР»СЋС‡РµРЅР°"
         )
         await message.answer(
-            f"📋 Ваші поточні налаштування:\n"
-            f"• Акція: {esc(settings['promo'])}\n"
-            f"• Знижка: {settings['discount']:g}%"
+            f"рџ“‹ Р’Р°С€С– РїРѕС‚РѕС‡РЅС– РЅР°Р»Р°С€С‚СѓРІР°РЅРЅСЏ:\n"
+            f"вЂў РђРєС†С–СЏ: {esc(settings['promo'])}\n"
+            f"вЂў Р—РЅРёР¶РєР°: {settings['discount']:g}%"
             f"{sheet_line}",
             reply_markup=get_main_keyboard(),
         )
@@ -961,7 +957,7 @@ async def clear_user_sheet_url(message: Message, state: FSMContext):
     s = get_user_settings(uid)
     db.set_settings(uid, s["promo"], s["discount"], sheet_url="")
     await state.clear()
-    await message.answer("🗑 Посилання на Google Таблицю видалено з ваших налаштувань.", reply_markup=get_main_keyboard())
+    await message.answer("рџ—‘ РџРѕСЃРёР»Р°РЅРЅСЏ РЅР° Google РўР°Р±Р»РёС†СЋ РІРёРґР°Р»РµРЅРѕ Р· РІР°С€РёС… РЅР°Р»Р°С€С‚СѓРІР°РЅСЊ.", reply_markup=get_main_keyboard())
 
 
 @dp.message(AdminStates.waiting_for_sheet_url, F.text)
@@ -970,20 +966,20 @@ async def save_user_sheet_url(message: Message, state: FSMContext):
     raw_url = message.text.strip()
     has_sheet = bool(get_user_settings(uid).get("sheet_url"))
 
-    await message.answer("⏳ Перевіряю доступ до Google Таблиці...")
+    await message.answer("вЏі РџРµСЂРµРІС–СЂСЏСЋ РґРѕСЃС‚СѓРї РґРѕ Google РўР°Р±Р»РёС†С–...")
     try:
         prices = await asyncio.to_thread(fetch_google_sheet_prices, raw_url)
     except Exception as e:
         await message.answer(
-            f"❌ Не вдалося прочитати таблицю: {esc(e)}\n\nПеревірте посилання та права доступу й спробуйте ще раз:",
+            f"вќЊ РќРµ РІРґР°Р»РѕСЃСЏ РїСЂРѕС‡РёС‚Р°С‚Рё С‚Р°Р±Р»РёС†СЋ: {esc(e)}\n\nРџРµСЂРµРІС–СЂС‚Рµ РїРѕСЃРёР»Р°РЅРЅСЏ С‚Р° РїСЂР°РІР° РґРѕСЃС‚СѓРїСѓ Р№ СЃРїСЂРѕР±СѓР№С‚Рµ С‰Рµ СЂР°Р·:",
             reply_markup=get_sheet_setup_keyboard(has_sheet),
         )
         return
 
     if not prices:
         await message.answer(
-            "⚠️ Таблиця відкрилася, але в ній не знайдено жодного штрихкоду та ціни.\n"
-            "Перевірте, що в таблиці є стовпці зі штрихкодом та ціною, і надішліть посилання ще раз:",
+            "вљ пёЏ РўР°Р±Р»РёС†СЏ РІС–РґРєСЂРёР»Р°СЃСЏ, Р°Р»Рµ РІ РЅС–Р№ РЅРµ Р·РЅР°Р№РґРµРЅРѕ Р¶РѕРґРЅРѕРіРѕ С€С‚СЂРёС…РєРѕРґСѓ С‚Р° С†С–РЅРё.\n"
+            "РџРµСЂРµРІС–СЂС‚Рµ, С‰Рѕ РІ С‚Р°Р±Р»РёС†С– С” СЃС‚РѕРІРїС†С– Р·С– С€С‚СЂРёС…РєРѕРґРѕРј С‚Р° С†С–РЅРѕСЋ, С– РЅР°РґС–С€Р»С–С‚СЊ РїРѕСЃРёР»Р°РЅРЅСЏ С‰Рµ СЂР°Р·:",
             reply_markup=get_sheet_setup_keyboard(has_sheet),
         )
         return
@@ -992,9 +988,9 @@ async def save_user_sheet_url(message: Message, state: FSMContext):
     db.set_settings(uid, s["promo"], s["discount"], sheet_url=raw_url)
     await state.clear()
     await message.answer(
-        f"✅ <b>Google Таблицю успішно підключено до вашого профілю!</b>\n"
-        f"• Розпізнано позицій у таблиці: <b>{len(prices)} шт.</b>\n\n"
-        "Тепер при натисканні «🔄 Отримати оновлені пости за таблицею» ви зможете оновлювати базу в один клік напряму з неї!",
+        f"вњ… <b>Google РўР°Р±Р»РёС†СЋ СѓСЃРїС–С€РЅРѕ РїС–РґРєР»СЋС‡РµРЅРѕ РґРѕ РІР°С€РѕРіРѕ РїСЂРѕС„С–Р»СЋ!</b>\n"
+        f"вЂў Р РѕР·РїС–Р·РЅР°РЅРѕ РїРѕР·РёС†С–Р№ Сѓ С‚Р°Р±Р»РёС†С–: <b>{len(prices)} С€С‚.</b>\n\n"
+        "РўРµРїРµСЂ РїСЂРё РЅР°С‚РёСЃРєР°РЅРЅС– В«рџ”„ РћС‚СЂРёРјР°С‚Рё РѕРЅРѕРІР»РµРЅС– РїРѕСЃС‚Рё Р·Р° С‚Р°Р±Р»РёС†РµСЋВ» РІРё Р·РјРѕР¶РµС‚Рµ РѕРЅРѕРІР»СЋРІР°С‚Рё Р±Р°Р·Сѓ РІ РѕРґРёРЅ РєР»С–Рє РЅР°РїСЂСЏРјСѓ Р· РЅРµС—!",
         reply_markup=get_main_keyboard(),
     )
 
@@ -1004,7 +1000,46 @@ async def confirm_clear(message: Message, state: FSMContext):
     uid = message.from_user.id
     db.clear_posts(uid)
     await state.clear()
-    await message.answer("🗑 Ваша база даних повністю очищена.", reply_markup=get_main_keyboard())
+    await message.answer("рџ—‘ Р’Р°С€Р° Р±Р°Р·Р° РґР°РЅРёС… РїРѕРІРЅС–СЃС‚СЋ РѕС‡РёС‰РµРЅР°.", reply_markup=get_main_keyboard())
+
+
+@dp.message(AdminStates.waiting_for_promo_photos, F.text == BTN_PROMO_ALL_DB)
+async def apply_promo_to_all_db_posts(message: Message, state: FSMContext):
+    uid = message.from_user.id
+    promo_batches.pop(uid, None)
+    await state.clear()
+
+    flat_posts = db.get_posts(uid)
+    if not flat_posts:
+        await message.answer(
+            "вљ пёЏ Р’Р°С€Р° Р±Р°Р·Р° РґР°РЅРёС… РїРѕСЂРѕР¶РЅСЏ! РЎРїРѕС‡Р°С‚РєСѓ РґРѕРґР°Р№С‚Рµ Р°Р±Рѕ РїРµСЂРµС€Р»С–С‚СЊ С‚РѕРІР°СЂРё.",
+            reply_markup=get_main_keyboard(),
+        )
+        return
+
+    settings = get_user_settings(uid)
+    await message.answer(
+        f"рџ”„ Р¤РѕСЂРјСѓСЋ Р°РєС†С–Р№РЅС– РїРѕСЃС‚Рё РґР»СЏ РІСЃС–С”С— Р±Р°Р·Рё (<b>{len(flat_posts)} С€С‚.</b>, Р·РЅРёР¶РєР° -{settings['discount']:g}%)..."
+    )
+
+    sent, failed = 0, 0
+    for code_key, post in flat_posts.items():
+        caption = apply_promo_logic(post["caption"], settings["promo"], settings["discount"])
+        msg_id = await send_post(uid, post["photo"], caption)
+        if msg_id is not None:
+            sent += 1
+        else:
+            failed += 1
+        await asyncio.sleep(0.3)
+
+    report = (
+        f"вњ… Р“РѕС‚РѕРІРѕ! РќР°РґС–СЃР»Р°РЅРѕ Р°РєС†С–Р№РЅРёС… РїРѕСЃС‚С–РІ С–Р· Р±Р°Р·Рё: <b>{sent} С€С‚.</b>\n"
+        "РЈСЃС– С†С–РЅРё РїРµСЂРµСЂР°С…РѕРІР°РЅС– Р·С– Р·РЅРёР¶РєРѕСЋ, Р°РєС†С–Р№РЅРёР№ Р·Р°РіРѕР»РѕРІРѕРє РґРѕРґР°РЅРѕ, Р° С€С‚СЂРёС…РєРѕРґРё РїСЂРёС…РѕРІР°РЅС– вЂ” РјРѕР¶РµС‚Рµ РѕРґСЂР°Р·Сѓ РїРµСЂРµСЃРёР»Р°С‚Рё РІ РіСЂСѓРїСѓ!\n"
+        "РџС–Рґ РєРѕР¶РЅРёРј РїРѕСЃС‚РѕРј С” РєРЅРѕРїРєР° В«вњЏпёЏ Р РµРґР°РіСѓРІР°С‚РёВ»."
+    )
+    if failed:
+        report += f"\nвљ пёЏ РќРµ РІРґР°Р»РѕСЃСЏ РЅР°РґС–СЃР»Р°С‚Рё: <b>{failed}</b> (РґРµС‚Р°Р»С– РІ Р»РѕРіР°С…)"
+    await message.answer(report, reply_markup=get_main_keyboard())
 
 
 @dp.message(AdminStates.waiting_for_promo_photos, F.text == BTN_PROMO_DONE)
@@ -1014,11 +1049,11 @@ async def finish_promo_batch(message: Message, state: FSMContext):
     await state.clear()
 
     if not batch:
-        await message.answer("❌ Ви не надіслали жодного товару для акції!", reply_markup=get_main_keyboard())
+        await message.answer("вќЊ Р’Рё РЅРµ РЅР°РґС–СЃР»Р°Р»Рё Р¶РѕРґРЅРѕРіРѕ С‚РѕРІР°СЂСѓ РґР»СЏ Р°РєС†С–С—!", reply_markup=get_main_keyboard())
         return
 
     settings = get_user_settings(uid)
-    await message.answer(f"🔄 Формую акційні пости (знижка -{settings['discount']:g}%)...")
+    await message.answer(f"рџ”„ Р¤РѕСЂРјСѓСЋ Р°РєС†С–Р№РЅС– РїРѕСЃС‚Рё (Р·РЅРёР¶РєР° -{settings['discount']:g}%)...")
 
     sent, failed = 0, 0
     for item in batch:
@@ -1031,12 +1066,12 @@ async def finish_promo_batch(message: Message, state: FSMContext):
         await asyncio.sleep(0.3)
 
     report = (
-        f"✅ Готово! Надіслано акційних постів: <b>{sent}</b>\n"
-        "Усі ціни зі знижкою, штрихкоди приховані — можете пересилати у групу!\n"
-        "Під кожним постом є кнопка «✏️ Редагувати»."
+        f"вњ… Р“РѕС‚РѕРІРѕ! РќР°РґС–СЃР»Р°РЅРѕ Р°РєС†С–Р№РЅРёС… РїРѕСЃС‚С–РІ: <b>{sent}</b>\n"
+        "РЈСЃС– С†С–РЅРё Р·С– Р·РЅРёР¶РєРѕСЋ, С€С‚СЂРёС…РєРѕРґРё РїСЂРёС…РѕРІР°РЅС– вЂ” РјРѕР¶РµС‚Рµ РїРµСЂРµСЃРёР»Р°С‚Рё Сѓ РіСЂСѓРїСѓ!\n"
+        "РџС–Рґ РєРѕР¶РЅРёРј РїРѕСЃС‚РѕРј С” РєРЅРѕРїРєР° В«вњЏпёЏ Р РµРґР°РіСѓРІР°С‚РёВ»."
     )
     if failed:
-        report += f"\n⚠️ Не вдалося надіслати: <b>{failed}</b> (деталі в логах)"
+        report += f"\nвљ пёЏ РќРµ РІРґР°Р»РѕСЃСЏ РЅР°РґС–СЃР»Р°С‚Рё: <b>{failed}</b> (РґРµС‚Р°Р»С– РІ Р»РѕРіР°С…)"
     await message.answer(report, reply_markup=get_main_keyboard())
 
 
@@ -1044,11 +1079,11 @@ async def finish_promo_batch(message: Message, state: FSMContext):
 async def on_edit_caption(callback: CallbackQuery, state: FSMContext):
     msg = callback.message
     if msg is None or not msg.photo:
-        await callback.answer("Це повідомлення не можна редагувати.", show_alert=True)
+        await callback.answer("Р¦Рµ РїРѕРІС–РґРѕРјР»РµРЅРЅСЏ РЅРµ РјРѕР¶РЅР° СЂРµРґР°РіСѓРІР°С‚Рё.", show_alert=True)
         return
 
     old_caption = msg.caption or ""
-    if old_caption == "(Без підпису)":
+    if old_caption == "(Р‘РµР· РїС–РґРїРёСЃСѓ)":
         old_caption = ""
     photo_id = msg.photo[-1].file_id
 
@@ -1063,27 +1098,27 @@ async def on_edit_caption(callback: CallbackQuery, state: FSMContext):
 
     if old_caption:
         await callback.message.answer(
-            "✏️ <b>Поточний текст поста</b> (натисніть на блок нижче, щоб скопіювати, вставте в поле вводу й допишіть код):\n\n"
+            "вњЏпёЏ <b>РџРѕС‚РѕС‡РЅРёР№ С‚РµРєСЃС‚ РїРѕСЃС‚Р°</b> (РЅР°С‚РёСЃРЅС–С‚СЊ РЅР° Р±Р»РѕРє РЅРёР¶С‡Рµ, С‰РѕР± СЃРєРѕРїС–СЋРІР°С‚Рё, РІСЃС‚Р°РІС‚Рµ РІ РїРѕР»Рµ РІРІРѕРґСѓ Р№ РґРѕРїРёС€С–С‚СЊ РєРѕРґ):\n\n"
             f"<pre>{esc(old_caption)}</pre>\n"
-            "💡 <b>Швидкий спосіб:</b> якщо потрібно лише додати код до цього опису — просто надішліть <code>Код 1000287002666</code> (або самі цифри коду), і я автоматично вставлю його в текст і збережу пост в базу!",
+            "рџ’Ў <b>РЁРІРёРґРєРёР№ СЃРїРѕСЃС–Р±:</b> СЏРєС‰Рѕ РїРѕС‚СЂС–Р±РЅРѕ Р»РёС€Рµ РґРѕРґР°С‚Рё РєРѕРґ РґРѕ С†СЊРѕРіРѕ РѕРїРёСЃСѓ вЂ” РїСЂРѕСЃС‚Рѕ РЅР°РґС–С€Р»С–С‚СЊ <code>РљРѕРґ 1000287002666</code> (Р°Р±Рѕ СЃР°РјС– С†РёС„СЂРё РєРѕРґСѓ), С– СЏ Р°РІС‚РѕРјР°С‚РёС‡РЅРѕ РІСЃС‚Р°РІР»СЋ Р№РѕРіРѕ РІ С‚РµРєСЃС‚ С– Р·Р±РµСЂРµР¶Сѓ РїРѕСЃС‚ РІ Р±Р°Р·Сѓ!",
             reply_markup=get_edit_cancel_keyboard(),
         )
     else:
         await callback.message.answer(
-            "✏️ У цього поста поки немає підпису. Надішліть новий текст для нього (наприклад, з рядком <code>Код 1000287002666</code>):",
+            "вњЏпёЏ РЈ С†СЊРѕРіРѕ РїРѕСЃС‚Р° РїРѕРєРё РЅРµРјР°С” РїС–РґРїРёСЃСѓ. РќР°РґС–С€Р»С–С‚СЊ РЅРѕРІРёР№ С‚РµРєСЃС‚ РґР»СЏ РЅСЊРѕРіРѕ (РЅР°РїСЂРёРєР»Р°Рґ, Р· СЂСЏРґРєРѕРј <code>РљРѕРґ 1000287002666</code>):",
             reply_markup=get_edit_cancel_keyboard(),
         )
 
 
 def _insert_code_into_caption(old_caption: str, code_input: str) -> str:
     digits = normalize_code(code_input)
-    code_line = f"Код {digits}"
+    code_line = f"РљРѕРґ {digits}"
     if not old_caption:
         return code_line
 
     lines = old_caption.splitlines()
     for i, line in enumerate(lines):
-        if re.search(r"ціна", line, re.IGNORECASE):
+        if re.search(r"С†С–РЅР°", line, re.IGNORECASE):
             lines.insert(i, code_line)
             return "\n".join(lines)
 
@@ -1103,11 +1138,11 @@ async def save_edited_caption(message: Message, state: FSMContext):
     await state.clear()
 
     if not chat_id or not message_id:
-        await message.answer("❌ Помилка сесії редагування. Спробуйте ще раз.", reply_markup=get_main_keyboard())
+        await message.answer("вќЊ РџРѕРјРёР»РєР° СЃРµСЃС–С— СЂРµРґР°РіСѓРІР°РЅРЅСЏ. РЎРїСЂРѕР±СѓР№С‚Рµ С‰Рµ СЂР°Р·.", reply_markup=get_main_keyboard())
         return
 
     is_only_code = bool(
-        re.fullmatch(r"(?:(?:штрихкод|код)[ \t]*[:\-]?[ \t]*)?\d[\d ]*", raw_input, re.IGNORECASE)
+        re.fullmatch(r"(?:(?:С€С‚СЂРёС…РєРѕРґ|РєРѕРґ)[ \t]*[:\-]?[ \t]*)?\d[\d ]*", raw_input, re.IGNORECASE)
         and len(normalize_code(raw_input)) >= MIN_CODE_LEN
     )
 
@@ -1125,10 +1160,10 @@ async def save_edited_caption(message: Message, state: FSMContext):
             reply_markup=get_edit_inline_keyboard(),
         )
     except TelegramAPIError as e:
-        logging.error(f"Помилка редагування caption: {e}")
+        logging.error(f"РџРѕРјРёР»РєР° СЂРµРґР°РіСѓРІР°РЅРЅСЏ caption: {e}")
         await message.answer(
-            f"❌ Не вдалося оновити пост у Telegram: {esc(e)}\n"
-            "Можливо, текст занадто довгий або містить невалідні HTML-теги.",
+            f"вќЊ РќРµ РІРґР°Р»РѕСЃСЏ РѕРЅРѕРІРёС‚Рё РїРѕСЃС‚ Сѓ Telegram: {esc(e)}\n"
+            "РњРѕР¶Р»РёРІРѕ, С‚РµРєСЃС‚ Р·Р°РЅР°РґС‚Рѕ РґРѕРІРіРёР№ Р°Р±Рѕ РјС–СЃС‚РёС‚СЊ РЅРµРІР°Р»С–РґРЅС– HTML-С‚РµРіРё.",
             reply_markup=get_main_keyboard(),
         )
         return
@@ -1138,14 +1173,14 @@ async def save_edited_caption(message: Message, state: FSMContext):
     if code and photo_id:
         is_update = db.upsert_post(uid, code, photo_id, plain_caption)
         total = get_user_total_count(uid)
-        action_word = "оновлено в базі" if is_update else "додано в базу"
+        action_word = "РѕРЅРѕРІР»РµРЅРѕ РІ Р±Р°Р·С–" if is_update else "РґРѕРґР°РЅРѕ РІ Р±Р°Р·Сѓ"
         await message.answer(
-            f"✅ Підпис оновлено, а товар з кодом <code>{code}</code> автоматично {action_word}!\n"
-            f"📦 Всього у базі: <b>{total} шт.</b>",
+            f"вњ… РџС–РґРїРёСЃ РѕРЅРѕРІР»РµРЅРѕ, Р° С‚РѕРІР°СЂ Р· РєРѕРґРѕРј <code>{code}</code> Р°РІС‚РѕРјР°С‚РёС‡РЅРѕ {action_word}!\n"
+            f"рџ“¦ Р’СЃСЊРѕРіРѕ Сѓ Р±Р°Р·С–: <b>{total} С€С‚.</b>",
             reply_markup=get_main_keyboard(),
         )
     else:
-        await message.answer("✅ Підпис до поста успішно оновлено!", reply_markup=get_main_keyboard())
+        await message.answer("вњ… РџС–РґРїРёСЃ РґРѕ РїРѕСЃС‚Р° СѓСЃРїС–С€РЅРѕ РѕРЅРѕРІР»РµРЅРѕ!", reply_markup=get_main_keyboard())
 
 
 async def _prepare_sync_confirmation(message: Message, state: FSMContext, uid: int, price_database: dict):
@@ -1157,8 +1192,8 @@ async def _prepare_sync_confirmation(message: Message, state: FSMContext, uid: i
     if not matched:
         await state.clear()
         await message.answer(
-            f"❌ Жоден товар із бази не знайдено в таблиці (розпізнано позицій: {len(price_database)}).\n"
-            "Базу не змінено. Перевірте, що в таблиці саме штрихкоди.",
+            f"вќЊ Р–РѕРґРµРЅ С‚РѕРІР°СЂ С–Р· Р±Р°Р·Рё РЅРµ Р·РЅР°Р№РґРµРЅРѕ РІ С‚Р°Р±Р»РёС†С– (СЂРѕР·РїС–Р·РЅР°РЅРѕ РїРѕР·РёС†С–Р№: {len(price_database)}).\n"
+            "Р‘Р°Р·Сѓ РЅРµ Р·РјС–РЅРµРЅРѕ. РџРµСЂРµРІС–СЂС‚Рµ, С‰Рѕ РІ С‚Р°Р±Р»РёС†С– СЃР°РјРµ С€С‚СЂРёС…РєРѕРґРё.",
             reply_markup=get_main_keyboard(),
         )
         return
@@ -1166,12 +1201,12 @@ async def _prepare_sync_confirmation(message: Message, state: FSMContext, uid: i
     await state.update_data(prices=price_database)
     await state.set_state(AdminStates.waiting_for_sync_confirm)
     await message.answer(
-        f"🔎 Розпізнано позицій у таблиці: <b>{len(price_database)}</b>\n"
-        f"• У базі: <b>{len(flat_posts)}</b>\n"
-        f"• Збігів (будуть оновлені): <b>{len(matched)}</b>\n"
-        f"• Буде видалено з бази як продані: <b>{to_remove}</b>\n"
-        f"• Є в таблиці, але немає в базі: <b>{len(not_found)}</b>\n\n"
-        "Підтвердити оновлення?",
+        f"рџ”Ћ Р РѕР·РїС–Р·РЅР°РЅРѕ РїРѕР·РёС†С–Р№ Сѓ С‚Р°Р±Р»РёС†С–: <b>{len(price_database)}</b>\n"
+        f"вЂў РЈ Р±Р°Р·С–: <b>{len(flat_posts)}</b>\n"
+        f"вЂў Р—Р±С–РіС–РІ (Р±СѓРґСѓС‚СЊ РѕРЅРѕРІР»РµРЅС–): <b>{len(matched)}</b>\n"
+        f"вЂў Р‘СѓРґРµ РІРёРґР°Р»РµРЅРѕ Р· Р±Р°Р·Рё СЏРє РїСЂРѕРґР°РЅС–: <b>{to_remove}</b>\n"
+        f"вЂў Р„ РІ С‚Р°Р±Р»РёС†С–, Р°Р»Рµ РЅРµРјР°С” РІ Р±Р°Р·С–: <b>{len(not_found)}</b>\n\n"
+        "РџС–РґС‚РІРµСЂРґРёС‚Рё РѕРЅРѕРІР»РµРЅРЅСЏ?",
         reply_markup=get_confirm_keyboard(BTN_SYNC_CONFIRM),
     )
 
@@ -1184,25 +1219,25 @@ async def process_google_sheet_sync(message: Message, state: FSMContext):
 
     if not sheet_url:
         await message.answer(
-            "❌ У вас ще не підключена Google Таблиця. Натисніть «🔗 Підключити Google Таблицю» в головному меню.",
+            "вќЊ РЈ РІР°СЃ С‰Рµ РЅРµ РїС–РґРєР»СЋС‡РµРЅР° Google РўР°Р±Р»РёС†СЏ. РќР°С‚РёСЃРЅС–С‚СЊ В«рџ”— РџС–РґРєР»СЋС‡РёС‚Рё Google РўР°Р±Р»РёС†СЋВ» РІ РіРѕР»РѕРІРЅРѕРјСѓ РјРµРЅСЋ.",
             reply_markup=get_cancel_keyboard(),
         )
         return
 
-    await message.answer("☁️ Завантажую свіжі дані з вашої Google Таблиці...")
+    await message.answer("вЃпёЏ Р—Р°РІР°РЅС‚Р°Р¶СѓСЋ СЃРІС–Р¶С– РґР°РЅС– Р· РІР°С€РѕС— Google РўР°Р±Р»РёС†С–...")
     try:
         price_database = await asyncio.to_thread(fetch_google_sheet_prices, sheet_url)
     except Exception as e:
         await message.answer(
-            f"❌ Помилка завантаження Google Таблиці: {esc(e)}\n"
-            "Ви можете перевірити доступ до таблиці або надіслати файл <code>.xlsx</code> вручну.",
+            f"вќЊ РџРѕРјРёР»РєР° Р·Р°РІР°РЅС‚Р°Р¶РµРЅРЅСЏ Google РўР°Р±Р»РёС†С–: {esc(e)}\n"
+            "Р’Рё РјРѕР¶РµС‚Рµ РїРµСЂРµРІС–СЂРёС‚Рё РґРѕСЃС‚СѓРї РґРѕ С‚Р°Р±Р»РёС†С– Р°Р±Рѕ РЅР°РґС–СЃР»Р°С‚Рё С„Р°Р№Р» <code>.xlsx</code> РІСЂСѓС‡РЅСѓ.",
             reply_markup=get_sync_source_keyboard(True),
         )
         return
 
     if not price_database:
         await message.answer(
-            "❌ У Google Таблиці не вдалося розпізнати штрихкоди та ціни. Перевірте таблицю або надішліть <code>.xlsx</code>.",
+            "вќЊ РЈ Google РўР°Р±Р»РёС†С– РЅРµ РІРґР°Р»РѕСЃСЏ СЂРѕР·РїС–Р·РЅР°С‚Рё С€С‚СЂРёС…РєРѕРґРё С‚Р° С†С–РЅРё. РџРµСЂРµРІС–СЂС‚Рµ С‚Р°Р±Р»РёС†СЋ Р°Р±Рѕ РЅР°РґС–С€Р»С–С‚СЊ <code>.xlsx</code>.",
             reply_markup=get_sync_source_keyboard(True),
         )
         return
@@ -1224,7 +1259,7 @@ async def process_table(message: Message, state: FSMContext):
         name = (message.document.file_name or "").lower()
         if not name.endswith(".xlsx"):
             await message.answer(
-                "❌ Підтримується лише формат <code>.xlsx</code> (або надішліть текст таблиці).",
+                "вќЊ РџС–РґС‚СЂРёРјСѓС”С‚СЊСЃСЏ Р»РёС€Рµ С„РѕСЂРјР°С‚ <code>.xlsx</code> (Р°Р±Рѕ РЅР°РґС–С€Р»С–С‚СЊ С‚РµРєСЃС‚ С‚Р°Р±Р»РёС†С–).",
                 reply_markup=get_sync_source_keyboard(has_sheet),
             )
             return
@@ -1234,7 +1269,7 @@ async def process_table(message: Message, state: FSMContext):
             price_database = await asyncio.to_thread(parse_excel, buf.read())
         except Exception as e:
             await message.answer(
-                f"❌ Помилка читання файлу: {esc(e)}",
+                f"вќЊ РџРѕРјРёР»РєР° С‡РёС‚Р°РЅРЅСЏ С„Р°Р№Р»Сѓ: {esc(e)}",
                 reply_markup=get_sync_source_keyboard(has_sheet),
             )
             return
@@ -1243,7 +1278,7 @@ async def process_table(message: Message, state: FSMContext):
 
     if not price_database:
         await message.answer(
-            "❌ Не вдалося розпізнати штрихкоди та ціни. Перевірте таблицю й спробуйте ще раз.",
+            "вќЊ РќРµ РІРґР°Р»РѕСЃСЏ СЂРѕР·РїС–Р·РЅР°С‚Рё С€С‚СЂРёС…РєРѕРґРё С‚Р° С†С–РЅРё. РџРµСЂРµРІС–СЂС‚Рµ С‚Р°Р±Р»РёС†СЋ Р№ СЃРїСЂРѕР±СѓР№С‚Рµ С‰Рµ СЂР°Р·.",
             reply_markup=get_sync_source_keyboard(has_sheet),
         )
         return
@@ -1259,10 +1294,10 @@ async def confirm_sync(message: Message, state: FSMContext):
     await state.clear()
 
     if not price_database:
-        await message.answer("❌ Дані таблиці втрачено. Почніть спочатку.", reply_markup=get_main_keyboard())
+        await message.answer("вќЊ Р”Р°РЅС– С‚Р°Р±Р»РёС†С– РІС‚СЂР°С‡РµРЅРѕ. РџРѕС‡РЅС–С‚СЊ СЃРїРѕС‡Р°С‚РєСѓ.", reply_markup=get_main_keyboard())
         return
 
-    await message.answer("🔄 Оновлюю ціни та синхронізую базу з 1С...")
+    await message.answer("рџ”„ РћРЅРѕРІР»СЋСЋ С†С–РЅРё С‚Р° СЃРёРЅС…СЂРѕРЅС–Р·СѓСЋ Р±Р°Р·Сѓ Р· 1РЎ...")
 
     flat_posts = db.get_posts(uid_int)
     new_user_db = {}
@@ -1287,18 +1322,18 @@ async def confirm_sync(message: Message, state: FSMContext):
     db.replace_posts(uid_int, new_user_db)
 
     report = (
-        f"✅ Готово!\n"
-        f"• Надіслано оновлених постів: <b>{sent}</b>\n"
-        f"• Видалено з бази (продано / немає в 1С): <b>{removed} шт.</b>\n"
-        f"• У вашій базі тепер актуальних товарів: <b>{len(new_user_db)} шт.</b>"
+        f"вњ… Р“РѕС‚РѕРІРѕ!\n"
+        f"вЂў РќР°РґС–СЃР»Р°РЅРѕ РѕРЅРѕРІР»РµРЅРёС… РїРѕСЃС‚С–РІ: <b>{sent}</b>\n"
+        f"вЂў Р’РёРґР°Р»РµРЅРѕ Р· Р±Р°Р·Рё (РїСЂРѕРґР°РЅРѕ / РЅРµРјР°С” РІ 1РЎ): <b>{removed} С€С‚.</b>\n"
+        f"вЂў РЈ РІР°С€С–Р№ Р±Р°Р·С– С‚РµРїРµСЂ Р°РєС‚СѓР°Р»СЊРЅРёС… С‚РѕРІР°СЂС–РІ: <b>{len(new_user_db)} С€С‚.</b>"
     )
     if failed:
-        report += f"\n• ⚠️ Не вдалося надіслати: <b>{failed}</b> (деталі в логах)"
+        report += f"\nвЂў вљ пёЏ РќРµ РІРґР°Р»РѕСЃСЏ РЅР°РґС–СЃР»Р°С‚Рё: <b>{failed}</b> (РґРµС‚Р°Р»С– РІ Р»РѕРіР°С…)"
     if not_found:
         preview = ", ".join(not_found[:20])
-        extra = f" (і ще {len(not_found) - 20} шт.)" if len(not_found) > 20 else ""
+        extra = f" (С– С‰Рµ {len(not_found) - 20} С€С‚.)" if len(not_found) > 20 else ""
         report += (
-            f"\n\n⚠️ <b>У таблиці 1С є товари, яких немає у вашій базі ({len(not_found)} шт.):</b>\n"
+            f"\n\nвљ пёЏ <b>РЈ С‚Р°Р±Р»РёС†С– 1РЎ С” С‚РѕРІР°СЂРё, СЏРєРёС… РЅРµРјР°С” Сѓ РІР°С€С–Р№ Р±Р°Р·С– ({len(not_found)} С€С‚.):</b>\n"
             f"<code>{preview}{extra}</code>"
         )
     await message.answer(report, reply_markup=get_main_keyboard())
@@ -1307,7 +1342,7 @@ async def confirm_sync(message: Message, state: FSMContext):
 @dp.message(AdminStates.waiting_for_sync_confirm)
 async def sync_confirm_reminder(message: Message):
     await message.answer(
-        "Натисніть «✅ Так, оновити базу» або поверніться в головне меню.",
+        "РќР°С‚РёСЃРЅС–С‚СЊ В«вњ… РўР°Рє, РѕРЅРѕРІРёС‚Рё Р±Р°Р·СѓВ» Р°Р±Рѕ РїРѕРІРµСЂРЅС–С‚СЊСЃСЏ РІ РіРѕР»РѕРІРЅРµ РјРµРЅСЋ.",
         reply_markup=get_confirm_keyboard(BTN_SYNC_CONFIRM),
     )
 
@@ -1317,7 +1352,7 @@ async def save_custom_promo(message: Message, state: FSMContext):
     s = get_user_settings(message.from_user.id)
     db.set_settings(message.from_user.id, message.text.strip(), s["discount"])
     await state.clear()
-    await message.answer("✅ Текст акції змінено для вашого аккаунта!", reply_markup=get_main_keyboard())
+    await message.answer("вњ… РўРµРєСЃС‚ Р°РєС†С–С— Р·РјС–РЅРµРЅРѕ РґР»СЏ РІР°С€РѕРіРѕ Р°РєРєР°СѓРЅС‚Р°!", reply_markup=get_main_keyboard())
 
 
 @dp.message(AdminStates.waiting_for_custom_discount, F.text)
@@ -1325,15 +1360,15 @@ async def save_custom_discount(message: Message, state: FSMContext):
     try:
         val = float(message.text.strip().replace("%", "").replace(",", "."))
     except ValueError:
-        await message.answer("❌ Введіть число:", reply_markup=get_cancel_keyboard())
+        await message.answer("вќЊ Р’РІРµРґС–С‚СЊ С‡РёСЃР»Рѕ:", reply_markup=get_cancel_keyboard())
         return
     if not (0 < val < 100):
-        await message.answer("❌ Відсоток має бути більшим за 0 і меншим за 100:", reply_markup=get_cancel_keyboard())
+        await message.answer("вќЊ Р’С–РґСЃРѕС‚РѕРє РјР°С” Р±СѓС‚Рё Р±С–Р»СЊС€РёРј Р·Р° 0 С– РјРµРЅС€РёРј Р·Р° 100:", reply_markup=get_cancel_keyboard())
         return
     s = get_user_settings(message.from_user.id)
     db.set_settings(message.from_user.id, s["promo"], val)
     await state.clear()
-    await message.answer(f"✅ Знижку змінено на: {val:g}% для вашого аккаунта!", reply_markup=get_main_keyboard())
+    await message.answer(f"вњ… Р—РЅРёР¶РєСѓ Р·РјС–РЅРµРЅРѕ РЅР°: {val:g}% РґР»СЏ РІР°С€РѕРіРѕ Р°РєРєР°СѓРЅС‚Р°!", reply_markup=get_main_keyboard())
 
 
 async def main():
@@ -1341,7 +1376,7 @@ async def main():
     if os.environ.get("PORT"):
         threading.Thread(target=run_dummy_web_server, daemon=True).start()
     await bot.delete_webhook(drop_pending_updates=True)
-    logging.info("Бот запущено з PostgreSQL...")
+    logging.info("Р‘РѕС‚ Р·Р°РїСѓС‰РµРЅРѕ Р· PostgreSQL...")
     try:
         await dp.start_polling(bot)
     finally:
