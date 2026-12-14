@@ -1,8 +1,3 @@
-
-
-
-Значок PY-файла
-bot_v2
 import asyncio
 import csv
 import html
