@@ -1,3 +1,8 @@
+
+
+
+Значок PY-файла
+bot_v2
 import asyncio
 import csv
 import html
@@ -383,17 +388,7 @@ def get_edit_cancel_keyboard():
 
 
 def get_edit_inline_keyboard(prefill_text: str = ""):
-    buttons = [
-        [InlineKeyboardButton(text="✏️ Редагувати", callback_data="edit_caption")]
-    ]
-    if prefill_text and len(prefill_text) <= 250:
-        buttons.append([
-            InlineKeyboardButton(
-                text="📝 Дописати у поле вводу",
-                switch_inline_query_current_chat=prefill_text,
-            )
-        ])
-    return InlineKeyboardMarkup(inline_keyboard=buttons)
+    return None
 
 
 def get_nocode_inline_keyboard(count: int):
@@ -536,6 +531,10 @@ PRICE_RE = re.compile(
     r"(?:[ \t]*(грнн|грн\.?|uah|₴))?",
     re.IGNORECASE,
 )
+PRICE_LINE_FULL_RE = re.compile(
+    r"^[ \t]*(?:[!‼🔥]*[ \t]*)?цін[аиу][ \t]*:?[ \t]*[^\n]*$",
+    re.IGNORECASE | re.MULTILINE,
+)
 
 
 def extract_code_from_text(text: str):
@@ -573,20 +572,26 @@ def parse_price_number(raw: str) -> float:
     return float(cleaned)
 
 
+def _extract_currency_from_caption(caption: str) -> str:
+    m = PRICE_RE.search(caption or "")
+    if m and m.group(3):
+        return m.group(3)
+    return "грн"
+
+
 def update_price_and_clean_caption(caption: str, new_price: float) -> str:
-    text = esc(caption or "")
+    raw = (caption or "").replace("\r\n", "\n").replace("\r", "\n")
     formatted = fmt_price(new_price)
-    found = False
+    currency = _extract_currency_from_caption(raw)
+    replacement_line = f"‼️Ціна {formatted} {currency}‼️"
 
-    def repl(m):
-        nonlocal found
-        found = True
-        return f"{m.group(1)}{formatted} {m.group(3) or 'грн'}"
+    if PRICE_LINE_FULL_RE.search(raw):
+        updated_raw = PRICE_LINE_FULL_RE.sub(replacement_line, raw, count=1)
+    else:
+        updated_raw = f"{raw.rstrip()}\n\n{replacement_line}" if raw.strip() else replacement_line
 
-    text = PRICE_RE.sub(repl, text, count=1)
-    if not found:
-        text += f"\n\nЦіна {formatted} грн"
-    return remove_code_line(text)
+    cleaned_raw = remove_code_line(updated_raw)
+    return esc(cleaned_raw)
 
 
 def apply_promo_logic(caption: str, promo_header: str, discount_percent: float) -> str:
@@ -1306,8 +1311,15 @@ async def confirm_sync(message: Message, state: FSMContext):
 
     for code, post in flat_posts.items():
         if code in price_database:
-            new_user_db[code] = post
-            caption = update_price_and_clean_caption(post["caption"], price_database[code])
+            new_price_val = price_database[code]
+            raw_new_price_line = f"‼️Ціна {fmt_price(new_price_val)} {_extract_currency_from_caption(post['caption'])}‼️"
+            raw_src = (post["caption"] or "").replace("\r\n", "\n").replace("\r", "\n")
+            if PRICE_LINE_FULL_RE.search(raw_src):
+                db_caption = remove_code_line(PRICE_LINE_FULL_RE.sub(raw_new_price_line, raw_src, count=1))
+            else:
+                db_caption = remove_code_line(f"{raw_src.rstrip()}\n\n{raw_new_price_line}" if raw_src.strip() else raw_new_price_line)
+            new_user_db[code] = {"photo": post["photo"], "caption": db_caption}
+            caption = update_price_and_clean_caption(post["caption"], new_price_val)
             msg_id = await send_post(uid_int, post["photo"], caption)
             if msg_id is not None:
                 sent += 1
@@ -1385,3 +1397,4 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
+Выполняю анализ
