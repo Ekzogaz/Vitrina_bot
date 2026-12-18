@@ -527,7 +527,7 @@ PRICE_RE = re.compile(
     re.IGNORECASE,
 )
 PRICE_LINE_FULL_RE = re.compile(
-    r"^[ \t]*(?:[!‼🔥]*[ \t]*)?цін[аиу][ \t]*:?[ \t]*[^\n]*$",
+    r"^[ \t]*(?:[!‼🔥\uFE0F\u200D]*[ \t]*)?цін[аиу][ \t]*:?[ \t]*[^\n]*$",
     re.IGNORECASE | re.MULTILINE,
 )
 
@@ -581,7 +581,16 @@ def update_price_and_clean_caption(caption: str, new_price: float) -> str:
     replacement_line = f"‼️Ціна {formatted} {currency}‼️"
 
     if PRICE_LINE_FULL_RE.search(raw):
-        updated_raw = PRICE_LINE_FULL_RE.sub(replacement_line, raw, count=1)
+        replaced = False
+
+        def _repl(m):
+            nonlocal replaced
+            if not replaced:
+                replaced = True
+                return replacement_line
+            return ""
+
+        updated_raw = PRICE_LINE_FULL_RE.sub(_repl, raw)
     else:
         updated_raw = f"{raw.rstrip()}\n\n{replacement_line}" if raw.strip() else replacement_line
 
@@ -1307,14 +1316,9 @@ async def confirm_sync(message: Message, state: FSMContext):
     for code, post in flat_posts.items():
         if code in price_database:
             new_price_val = price_database[code]
-            raw_new_price_line = f"‼️Ціна {fmt_price(new_price_val)} {_extract_currency_from_caption(post['caption'])}‼️"
-            raw_src = (post["caption"] or "").replace("\r\n", "\n").replace("\r", "\n")
-            if PRICE_LINE_FULL_RE.search(raw_src):
-                db_caption = remove_code_line(PRICE_LINE_FULL_RE.sub(raw_new_price_line, raw_src, count=1))
-            else:
-                db_caption = remove_code_line(f"{raw_src.rstrip()}\n\n{raw_new_price_line}" if raw_src.strip() else raw_new_price_line)
-            new_user_db[code] = {"photo": post["photo"], "caption": db_caption}
             caption = update_price_and_clean_caption(post["caption"], new_price_val)
+            db_caption = html.unescape(caption)
+            new_user_db[code] = {"photo": post["photo"], "caption": db_caption}
             msg_id = await send_post(uid_int, post["photo"], caption)
             if msg_id is not None:
                 sent += 1
